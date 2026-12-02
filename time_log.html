@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Time Log">
+  <meta name="theme-color" content="#FAF9F6">
+  <title>Time Log — Daily Activity Journal</title>
+
+  <!-- Google Fonts: Libre Baskerville included purely as a mobile serif fallback for Century -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            century: [
+              "'Century'",
+              "'Century Schoolbook'",
+              "'New Century Schoolbook'",
+              "'Libre Baskerville'",
+              "Georgia",
+              "serif"
+            ]
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#1C1B19',
+            muted: '#66635B',
+            hairline: '#E2DFD7',
+            slateaccent: '#2C3E50',
+            slatehover: '#1F2D3A'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ensure Century typeface applies consistently to all elements including form controls */
+    html, body, input, textarea, button, select {
+      font-family: 'Century', 'Century Schoolbook', 'New Century Schoolbook', 'Libre Baskerville', Georgia, serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth subtle fade for view transitions and toast */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom subtle styling for native date/time inputs on mobile */
+    input[type="date"],
+    input[type="time"],
+    input[type="number"] {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink font-century min-h-screen antialiased selection:bg-slateaccent/15 selection:text-ink">
+
+  <!-- Main Centered Mobile-First Container -->
+  <div class="w-full max-w-lg mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-24">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: HOMEPAGE (NEW ENTRY VIEW)                         -->
+    <!-- ========================================================= -->
+    <main id="view-home" class="fade-in">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-3 mb-7 pb-4 border-b border-hairline">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-tight">Time Log</h1>
+          <p id="home-today-label" class="text-xs sm:text-sm text-muted mt-0.5"></p>
+        </div>
+
+        <!-- Prominent View Logs Button on Homepage -->
+        <button
+          id="btn-go-logs"
+          type="button"
+          class="min-h-[44px] px-4 py-2.5 bg-white border border-hairline hover:border-slateaccent/50 active:bg-paper text-ink rounded-xl shadow-sm flex items-center gap-2 text-sm font-bold transition-colors shrink-0"
+          aria-label="View saved time logs"
+        >
+          <span>View Logs</span>
+          <span
+            id="home-log-count"
+            class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 text-xs font-normal bg-paper border border-hairline text-muted rounded-lg"
+          >0</span>
+        </button>
+      </header>
+
+      <!-- Entry Form Card -->
+      <section class="bg-white border border-hairline rounded-2xl shadow-sm p-5 sm:p-6">
+        <form id="entry-form" novalidate class="space-y-5">
+
+          <!-- Inline Validation Error Banner (hidden by default) -->
+          <div
+            id="form-error"
+            role="alert"
+            class="hidden bg-red-50 border border-red-200 text-red-800 text-sm px-4 py-3 rounded-xl"
+          ></div>
+
+          <!-- Date & Time Row -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs uppercase tracking-wider text-muted font-bold">Date &amp; Time</label>
+              <button
+                id="btn-now"
+                type="button"
+                class="min-h-[36px] px-3 py-1 text-xs font-bold text-slateaccent bg-paper hover:bg-hairline/40 border border-hairline rounded-lg transition-colors"
+                title="Set to current date and time"
+              >
+                Set to Now
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-date" class="sr-only">Date</label>
+                <input
+                  id="input-date"
+                  name="date"
+                  type="date"
+                  required
+                  class="w-full min-h-[46px] px-3.5 py-2.5 bg-paper/60 border border-hairline rounded-xl text-sm sm:text-base text-ink focus:outline-none focus:bg-white focus:border-slateaccent transition-colors"
+                >
+              </div>
+              <div>
+                <label for="input-time" class="sr-only">Time</label>
+                <input
+                  id="input-time"
+                  name="time"
+                  type="time"
+                  required
+                  class="w-full min-h-[46px] px-3.5 py-2.5 bg-paper/60 border border-hairline rounded-xl text-sm sm:text-base text-ink focus:outline-none focus:bg-white focus:border-slateaccent transition-colors"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimated Duration -->
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-muted font-bold mb-1.5">
+              Estimated Duration
+            </label>
+
+            <!-- Hours & Minutes Numeric Inputs -->
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div class="relative">
+                <input
+                  id="input-hours"
+                  name="hours"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="24"
+                  placeholder="0"
+                  aria-label="Duration hours"
+                  class="w-full min-h-[46px] pl-3.5 pr-12 py-2.5 bg-paper/60 border border-hairline rounded-xl text-base text-ink focus:outline-none focus:bg-white focus:border-slateaccent transition-colors"
+                >
+                <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted">hrs</span>
+              </div>
+              <div class="relative">
+                <input
+                  id="input-minutes"
+                  name="minutes"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="59"
+                  placeholder="30"
+                  aria-label="Duration minutes"
+                  class="w-full min-h-[46px] pl-3.5 pr-12 py-2.5 bg-paper/60 border border-hairline rounded-xl text-base text-ink focus:outline-none focus:bg-white focus:border-slateaccent transition-colors"
+                >
+                <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted">mins</span>
+              </div>
+            </div>
+
+            <!-- Quick-Tap Duration Preset Pills -->
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Duration presets">
+              <button type="button" data-preset-mins="15" class="preset-pill min-h-[38px] px-3.5 py-1.5 text-xs font-bold rounded-xl border border-hairline bg-paper text-ink hover:border-slateaccent/60 active:scale-[0.98] transition-all">15m</button>
+              <button type="button" data-preset-mins="30" class="preset-pill min-h-[38px] px-3.5 py-1.5 text-xs font-bold rounded-xl border border-hairline bg-paper text-ink hover:border-slateaccent/60 active:scale-[0.98] transition-all">30m</button>
+              <button type="button" data-preset-mins="45" class="preset-pill min-h-[38px] px-3.5 py-1.5 text-xs font-bold rounded-xl border border-hairline bg-paper text-ink hover:border-slateaccent/60 active:scale-[0.98] transition-all">45m</button>
+              <button type="button" data-preset-mins="60" class="preset-pill min-h-[38px] px-3.5 py-1.5 text-xs font-bold rounded-xl border border-hairline bg-paper text-ink hover:border-slateaccent/60 active:scale-[0.98] transition-all">1h</button>
+              <button type="button" data-preset-mins="120" class="preset-pill min-h-[38px] px-3.5 py-1.5 text-xs font-bold rounded-xl border border-hairline bg-paper text-ink hover:border-slateaccent/60 active:scale-[0.98] transition-all">2h</button>
+            </div>
+          </div>
+
+          <!-- Activity Description (Required) -->
+          <div>
+            <label for="input-description" class="block text-xs uppercase tracking-wider text-muted font-bold mb-1.5">
+              Activity Description
+            </label>
+            <input
+              id="input-description"
+              name="description"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="What are you working on?"
+              class="w-full min-h-[46px] px-3.5 py-2.5 bg-paper/60 border border-hairline rounded-xl text-base text-ink placeholder:text-muted/60 focus:outline-none focus:bg-white focus:border-slateaccent transition-colors"
+            >
+          </div>
+
+          <!-- Remarks (Optional) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="input-remarks" class="text-xs uppercase tracking-wider text-muted font-bold">
+                Remarks
+              </label>
+              <span class="text-xs italic text-muted">Optional</span>
+            </div>
+            <textarea
+              id="input-remarks"
+              name="remarks"
+              rows="3"
+              placeholder="Notes, reflections, or context..."
+              class="w-full px-3.5 py-2.5 bg-paper/60 border border-hairline rounded-xl text-base text-ink placeholder:text-muted/60 focus:outline-none focus:bg-white focus:border-slateaccent transition-colors resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Primary Submit Button -->
+          <div class="pt-1">
+            <button
+              type="submit"
+              class="w-full min-h-[50px] px-5 py-3 bg-slateaccent hover:bg-slatehover active:scale-[0.99] text-white font-bold text-base rounded-xl shadow-sm transition-all"
+            >
+              Log Activity
+            </button>
+          </div>
+
+        </form>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: LOGS PAGE (ARCHIVE VIEW: YEARS -> MONTHS -> DAYS) -->
+    <!-- ========================================================= -->
+    <main id="view-logs" class="hidden fade-in">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-3 mb-7 pb-4 border-b border-hairline">
+        <button
+          id="btn-go-home"
+          type="button"
+          class="min-h-[44px] px-4 py-2.5 bg-white border border-hairline hover:border-slateaccent/50 active:bg-paper text-ink rounded-xl shadow-sm flex items-center gap-1.5 text-sm font-bold transition-colors shrink-0"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span>New Entry</span>
+        </button>
+
+        <div class="text-right">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-ink leading-tight">Activity Logs</h1>
+          <p id="logs-summary-label" class="text-xs text-muted mt-0.5"></p>
+        </div>
+      </header>
+
+      <!-- Hierarchical Archive Container -->
+      <div id="logs-container" class="space-y-4"></div>
+
+      <!-- Empty State (shown when no logs exist) -->
+      <section
+        id="logs-empty"
+        class="hidden bg-white border border-hairline rounded-2xl p-8 sm:p-10 text-center shadow-sm"
+      >
+        <p class="text-lg font-bold text-ink mb-2">No activities logged yet</p>
+        <p class="text-sm text-muted mb-6 leading-relaxed">
+          Your entries will be organized here automatically by year, month, and day.
+        </p>
+        <button
+          id="btn-empty-add"
+          type="button"
+          class="min-h-[46px] px-6 py-2.5 bg-slateaccent hover:bg-slatehover text-white font-bold text-sm rounded-xl shadow-sm transition-colors"
+        >
+          Log Your First Activity
+        </button>
+      </section>
+
+      <!-- Subtle Footer Utility: Export CSV -->
+      <footer id="logs-footer" class="hidden mt-10 pt-5 border-t border-hairline flex items-center justify-between gap-4">
+        <p class="text-xs text-muted">Stored locally on this device.</p>
+        <button
+          id="btn-export-csv"
+          type="button"
+          class="min-h-[40px] px-3.5 py-2 text-xs font-bold text-slateaccent bg-white hover:bg-paper border border-hairline rounded-xl transition-colors"
+        >
+          Export CSV
+        </button>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOAST NOTIFICATION (NON-BLOCKING CONFIRMATION)            -->
+  <!-- ========================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-ink text-white px-4 py-3.5 rounded-2xl shadow-lg flex items-center justify-between gap-3 opacity-0 pointer-events-none transition-all duration-200 translate-y-2 z-40"
+  >
+    <span id="toast-message" class="text-sm">Activity logged.</span>
+    <button
+      id="toast-action"
+      type="button"
+      class="hidden min-h-[34px] px-3 py-1 text-xs font-bold bg-white/15 hover:bg-white/25 text-white rounded-lg shrink-0 transition-colors"
+    >
+      View Logs &rarr;
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CUSTOM DELETE CONFIRMATION MODAL (NO NATIVE CONFIRM())    -->
+  <!-- ========================================================= -->
+  <div
+    id="delete-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+    class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+  >
+    <div class="bg-white border border-hairline rounded-2xl shadow-xl w-full max-w-sm p-6 fade-in">
+      <h2 id="delete-modal-title" class="text-lg font-bold text-ink mb-2">Delete this entry?</h2>
+      <p id="delete-modal-desc" class="text-sm text-muted mb-6 leading-relaxed">
+        This action cannot be undone.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          id="btn-cancel-delete"
+          type="button"
+          class="min-h-[44px] px-4 py-2 text-sm font-bold text-ink bg-paper hover:bg-hairline/40 border border-hairline rounded-xl transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-confirm-delete"
+          type="button"
+          class="min-h-[44px] px-4 py-2 text-sm font-bold text-white bg-red-700 hover:bg-red-800 rounded-xl transition-colors"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage key for localStorage persistence
+      const STORAGE_KEY = 'timelog_entries_v1';
+
+      // Application state
+      let entries = [];
+      let pendingDeleteId = null;
+      let toastTimer = null;
+
+      // Track collapsed/expanded state of Year, Month, Day sections by key
+      // Keys: "Y:2026", "M:2026-12", "D:2026-12-02"
+      const expandedState = new Map();
+      let hasInitializedExpansion = false;
+
+      // DOM References
+      const viewHome = document.getElementById('view-home');
+      const viewLogs = document.getElementById('view-logs');
+      const homeTodayLabel = document.getElementById('home-today-label');
+      const homeLogCount = document.getElementById('home-log-count');
+      const logsSummaryLabel = document.getElementById('logs-summary-label');
+      const logsContainer = document.getElementById('logs-container');
+      const logsEmpty = document.getElementById('logs-empty');
+      const logsFooter = document.getElementById('logs-footer');
+
+      const entryForm = document.getElementById('entry-form');
+      const formError = document.getElementById('form-error');
+      const inputDate = document.getElementById('input-date');
+      const inputTime = document.getElementById('input-time');
+      const inputHours = document.getElementById('input-hours');
+      const inputMinutes = document.getElementById('input-minutes');
+      const inputDescription = document.getElementById('input-description');
+      const inputRemarks = document.getElementById('input-remarks');
+      const presetPills = document.querySelectorAll('.preset-pill');
+
+      const btnGoLogs = document.getElementById('btn-go-logs');
+      const btnGoHome = document.getElementById('btn-go-home');
+      const btnEmptyAdd = document.getElementById('btn-empty-add');
+      const btnNow = document.getElementById('btn-now');
+      const btnExportCsv = document.getElementById('btn-export-csv');
+
+      const toastEl = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      const toastAction = document.getElementById('toast-action');
+
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteModalDesc = document.getElementById('delete-modal-desc');
+      const btnCancelDelete = document.getElementById('btn-cancel-delete');
+      const btnConfirmDelete = document.getElementById('btn-confirm-delete');
+
+      // ---------------------------------------------------------
+      // Utility Functions: Dates, Times, Durations & Formatting
+      // ---------------------------------------------------------
+
+      /**
+       * Pad a number to 2 digits (e.g., 4 -> "04")
+       */
+      function pad2(num) {
+        return String(num).padStart(2, '0');
+      }
+
+      /**
+       * Return today's local date as YYYY-MM-DD
+       */
+      function getLocalDateString(dateObj = new Date()) {
+        return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+      }
+
+      /**
+       * Return current local time as HH:MM (24-hour for time input)
+       */
+      function getLocalTimeString(dateObj = new Date()) {
+        return `${pad2(dateObj.getHours())}:${pad2(dateObj.getMinutes())}`;
+      }
+
+      /**
+       * Format HH:MM (24h) into readable 12-hour format (e.g., "2:35 PM")
+       */
+      function formatDisplayTime(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return timeStr || '';
+        const [hStr, mStr] = timeStr.split(':');
+        const h = parseInt(hStr, 10);
+        const m = parseInt(mStr, 10);
+        if (Number.isNaN(h) || Number.isNaN(m)) return timeStr;
+        const period = h >= 12 ? 'PM' : 'AM';
+        const hour12 = h % 12 === 0 ? 12 : h % 12;
+        return `${hour12}:${pad2(m)} ${period}`;
+      }
+
+      /**
+       * Format total minutes into readable duration (e.g., "1h 30m", "45m", "2h")
+       */
+      function formatDuration(totalMinutes) {
+        const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0 && m > 0) return `${h}h ${m}m`;
+        if (h > 0) return `${h}h`;
+        return `${m}m`;
+      }
+
+      /**
+       * Format YYYY-MM into Month Name (e.g., "December")
+       */
+      function formatMonthName(year, monthIndexZeroBased) {
+        const d = new Date(year, monthIndexZeroBased, 1);
+        return d.toLocaleDateString(undefined, { month: 'long' });
+      }
+
+      /**
+       * Format YYYY-MM-DD into editorial day label (e.g., "Wednesday, Dec 2")
+       */
+      function formatDayHeading(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        return dateObj.toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        });
+      }
+
+      /**
+       * Escape HTML special characters to prevent XSS
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Generate a unique ID for each log entry
+       */
+      function generateId() {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      // ---------------------------------------------------------
+      // Data Persistence (localStorage with safe fallback)
+      // ---------------------------------------------------------
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+
+          // Filter and sanitize valid entries
+          return parsed.filter(item =>
+            item &&
+            typeof item.id === 'string' &&
+            typeof item.date === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+            typeof item.time === 'string' &&
+            typeof item.durationMinutes === 'number' &&
+            item.durationMinutes > 0 &&
+            typeof item.description === 'string'
+          );
+        } catch (err) {
+          console.warn('Could not read logs from localStorage; starting fresh.', err);
+          return [];
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (err) {
+          console.error('Failed to save to localStorage:', err);
+          showToast('Could not save to device storage.', false);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // Navigation / Hash Routing (#home and #logs)
+      // ---------------------------------------------------------
+
+      function navigateTo(route) {
+        const targetHash = route === 'logs' ? '#logs' : '#home';
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        } else {
+          renderRoute();
+        }
+      }
+
+      function renderRoute() {
+        const hash = window.location.hash;
+        const isLogs = hash === '#logs';
+
+        if (isLogs) {
+          viewHome.classList.add('hidden');
+          viewLogs.classList.remove('hidden');
+          renderLogsPage();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else {
+          viewLogs.classList.add('hidden');
+          viewHome.classList.remove('hidden');
+          updateHomeHeader();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      }
+
+      function updateHomeHeader() {
+        const now = new Date();
+        homeTodayLabel.textContent = now.toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric'
+        });
+        homeLogCount.textContent = String(entries.length);
+      }
+
+      // ---------------------------------------------------------
+      // Form Helpers & Submission
+      // ---------------------------------------------------------
+
+      function setDateTimeToNow() {
+        const now = new Date();
+        inputDate.value = getLocalDateString(now);
+        inputTime.value = getLocalTimeString(now);
+      }
+
+      function showFormError(msg) {
+        formError.textContent = msg;
+        formError.classList.remove('hidden');
+      }
+
+      function clearFormError() {
+        formError.textContent = '';
+        formError.classList.add('hidden');
+      }
+
+      function highlightActivePreset(totalMins) {
+        presetPills.forEach(pill => {
+          const pillMins = parseInt(pill.dataset.presetMins, 10);
+          if (pillMins === totalMins) {
+            pill.classList.remove('bg-paper', 'text-ink', 'border-hairline');
+            pill.classList.add('bg-slateaccent', 'text-white', 'border-slateaccent');
+          } else {
+            pill.classList.remove('bg-slateaccent', 'text-white', 'border-slateaccent');
+            pill.classList.add('bg-paper', 'text-ink', 'border-hairline');
+          }
+        });
+      }
+
+      function syncPresetHighlightFromInputs() {
+        const h = parseInt(inputHours.value, 10) || 0;
+        const m = parseInt(inputMinutes.value, 10) || 0;
+        highlightActivePreset(h * 60 + m);
+      }
+
+      function handleFormSubmit(event) {
+        event.preventDefault();
+        clearFormError();
+
+        const dateVal = inputDate.value.trim();
+        const timeVal = inputTime.value.trim();
+        const hoursVal = parseInt(inputHours.value, 10) || 0;
+        const minutesVal = parseInt(inputMinutes.value, 10) || 0;
+        const totalMinutes = hoursVal * 60 + minutesVal;
+        const descriptionVal = inputDescription.value.trim();
+        const remarksVal = inputRemarks.value.trim();
+
+        // Validation
+        if (!dateVal || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+          showFormError('Please select a valid date.');
+          inputDate.focus();
+          return;
+        }
+        if (!timeVal) {
+          showFormError('Please enter a valid time.');
+          inputTime.focus();
+          return;
+        }
+        if (hoursVal < 0 || minutesVal < 0 || totalMinutes <= 0) {
+          showFormError('Please enter an estimated duration greater than 0 minutes.');
+          inputMinutes.focus();
+          return;
+        }
+        if (!descriptionVal) {
+          showFormError('Please enter an activity description.');
+          inputDescription.focus();
+          return;
+        }
+
+        // Create and store new entry
+        const newEntry = {
+          id: generateId(),
+          date: dateVal,
+          time: timeVal,
+          durationMinutes: totalMinutes,
+          description: descriptionVal,
+          remarks: remarksVal,
+          createdAt: new Date().toISOString()
+        };
+
+        entries.push(newEntry);
+        saveEntries();
+
+        // Ensure the newly added entry's Year, Month, and Day are expanded when viewing logs
+        const [y, m] = dateVal.split('-');
+        expandedState.set(`Y:${y}`, true);
+        expandedState.set(`M:${y}-${m}`, true);
+        expandedState.set(`D:${dateVal}`, true);
+
+        // Reset description and remarks, refresh header count
+        inputDescription.value = '';
+        inputRemarks.value = '';
+        updateHomeHeader();
+
+        // Show confirmation toast with quick link to Logs
+        showToast('Activity logged.', true);
+      }
+
+      // ---------------------------------------------------------
+      // Toast Notification
+      // ---------------------------------------------------------
+
+      function showToast(message, showViewLogsBtn) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastMessage.textContent = message;
+        if (showViewLogsBtn) {
+          toastAction.classList.remove('hidden');
+        } else {
+          toastAction.classList.add('hidden');
+        }
+
+        toastEl.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+
+        toastTimer = setTimeout(() => {
+          hideToast();
+        }, 4000);
+      }
+
+      function hideToast() {
+        toastEl.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }
+
+      // ---------------------------------------------------------
+      // Logs Page: Hierarchical Grouping (Years -> Months -> Days)
+      // ---------------------------------------------------------
+
+      /**
+       * Group entries into:
+       * [ { year, totalMinutes, count, months: [ { yearMonth, monthIndex, totalMinutes, count, days: [ { date, totalMinutes, count, items: [...] } ] } ] } ]
+       */
+      function buildHierarchy(list) {
+        const yearMap = new Map();
+
+        for (const item of list) {
+          const [yStr, mStr] = item.date.split('-');
+          const year = parseInt(yStr, 10);
+          const monthIdx = parseInt(mStr, 10) - 1;
+          const yearMonth = `${yStr}-${mStr}`;
+
+          if (!yearMap.has(year)) {
+            yearMap.set(year, {
+              year,
+              totalMinutes: 0,
+              count: 0,
+              monthMap: new Map()
+            });
+          }
+          const yNode = yearMap.get(year);
+          yNode.totalMinutes += item.durationMinutes;
+          yNode.count += 1;
+
+          if (!yNode.monthMap.has(yearMonth)) {
+            yNode.monthMap.set(yearMonth, {
+              year,
+              yearMonth,
+              monthIndex: monthIdx,
+              totalMinutes: 0,
+              count: 0,
+              dayMap: new Map()
+            });
+          }
+          const mNode = yNode.monthMap.get(yearMonth);
+          mNode.totalMinutes += item.durationMinutes;
+          mNode.count += 1;
+
+          if (!mNode.dayMap.has(item.date)) {
+            mNode.dayMap.set(item.date, {
+              date: item.date,
+              totalMinutes: 0,
+              count: 0,
+              items: []
+            });
+          }
+          const dNode = mNode.dayMap.get(item.date);
+          dNode.totalMinutes += item.durationMinutes;
+          dNode.count += 1;
+          dNode.items.push(item);
+        }
+
+        // Sort Years newest first
+        const years = Array.from(yearMap.values()).sort((a, b) => b.year - a.year);
+
+        return years.map(yNode => {
+          // Sort Months newest first
+          const months = Array.from(yNode.monthMap.values())
+            .sort((a, b) => b.yearMonth.localeCompare(a.yearMonth))
+            .map(mNode => {
+              // Sort Days newest first
+              const days = Array.from(mNode.dayMap.values())
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(dNode => {
+                  // Sort entries within a Day chronologically by time
+                  dNode.items.sort((a, b) => {
+                    const timeCmp = a.time.localeCompare(b.time);
+                    if (timeCmp !== 0) return timeCmp;
+                    return (a.createdAt || '').localeCompare(b.createdAt || '');
+                  });
+                  return dNode;
+                });
+              return {
+                year: mNode.year,
+                yearMonth: mNode.yearMonth,
+                monthIndex: mNode.monthIndex,
+                totalMinutes: mNode.totalMinutes,
+                count: mNode.count,
+                days
+              };
+            });
+
+          return {
+            year: yNode.year,
+            totalMinutes: yNode.totalMinutes,
+            count: yNode.count,
+            months
+          };
+        });
+      }
+
+      /**
+       * Render the Logs Archive View
+       */
+      function renderLogsPage() {
+        if (entries.length === 0) {
+          logsContainer.innerHTML = '';
+          logsEmpty.classList.remove('hidden');
+          logsFooter.classList.add('hidden');
+          logsSummaryLabel.textContent = '0 entries';
+          return;
+        }
+
+        logsEmpty.classList.add('hidden');
+        logsFooter.classList.remove('hidden');
+
+        const totalAllMins = entries.reduce((sum, e) => sum + e.durationMinutes, 0);
+        const entryWord = entries.length === 1 ? 'entry' : 'entries';
+        logsSummaryLabel.textContent = `${entries.length} ${entryWord} · ${formatDuration(totalAllMins)}`;
+
+        const hierarchy = buildHierarchy(entries);
+
+        // Auto-expand the most recent Year, Month, and Day on first visit
+        if (!hasInitializedExpansion && hierarchy.length > 0) {
+          const newestYear = hierarchy[0];
+          expandedState.set(`Y:${newestYear.year}`, true);
+          if (newestYear.months.length > 0) {
+            const newestMonth = newestYear.months[0];
+            expandedState.set(`M:${newestMonth.yearMonth}`, true);
+            if (newestMonth.days.length > 0) {
+              const newestDay = newestMonth.days[0];
+              expandedState.set(`D:${newestDay.date}`, true);
+            }
+          }
+          hasInitializedExpansion = true;
+        }
+
+        // Build HTML string cleanly
+        const htmlParts = [];
+
+        for (const yNode of hierarchy) {
+          const yKey = `Y:${yNode.year}`;
+          const yOpen = expandedState.get(yKey) === true;
+
+          htmlParts.push(`
+            <section class="bg-white border border-hairline rounded-2xl shadow-sm overflow-hidden">
+              <!-- Year Header -->
+              <button
+                type="button"
+                data-toggle-key="${yKey}"
+                aria-expanded="${yOpen}"
+                class="w-full min-h-[54px] px-5 py-3.5 flex items-center justify-between gap-3 text-left bg-white hover:bg-paper/60 transition-colors"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs text-muted transition-transform duration-150 ${yOpen ? 'rotate-90' : ''}" aria-hidden="true">&#9656;</span>
+                  <span class="text-xl font-bold text-ink">${yNode.year}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-sm font-bold text-slateaccent">${formatDuration(yNode.totalMinutes)}</span>
+                  <span class="text-xs text-muted ml-1.5">(${yNode.count})</span>
+                </div>
+              </button>
+
+              <!-- Months List -->
+              <div class="${yOpen ? '' : 'hidden'} border-t border-hairline divide-y divide-hairline">
+          `);
+
+          for (const mNode of yNode.months) {
+            const mKey = `M:${mNode.yearMonth}`;
+            const mOpen = expandedState.get(mKey) === true;
+            const monthName = formatMonthName(mNode.year, mNode.monthIndex);
+
+            htmlParts.push(`
+              <div>
+                <!-- Month Header -->
+                <button
+                  type="button"
+                  data-toggle-key="${mKey}"
+                  aria-expanded="${mOpen}"
+                  class="w-full min-h-[48px] pl-7 pr-5 py-3 flex items-center justify-between gap-3 text-left bg-paper/45 hover:bg-paper transition-colors"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-muted transition-transform duration-150 ${mOpen ? 'rotate-90' : ''}" aria-hidden="true">&#9656;</span>
+                    <span class="text-base font-bold text-ink">${escapeHtml(monthName)}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-sm font-bold text-ink">${formatDuration(mNode.totalMinutes)}</span>
+                    <span class="text-xs text-muted ml-1">(${mNode.count})</span>
+                  </div>
+                </button>
+
+                <!-- Days List -->
+                <div class="${mOpen ? '' : 'hidden'} divide-y divide-hairline/80 border-t border-hairline/70">
+            `);
+
+            for (const dNode of mNode.days) {
+              const dKey = `D:${dNode.date}`;
+              const dOpen = expandedState.get(dKey) === true;
+              const dayHeading = formatDayHeading(dNode.date);
+
+              htmlParts.push(`
+                <div class="bg-white">
+                  <!-- Day Header -->
+                  <button
+                    type="button"
+                    data-toggle-key="${dKey}"
+                    aria-expanded="${dOpen}"
+                    class="w-full min-h-[46px] pl-10 pr-5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-paper/40 transition-colors"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-muted transition-transform duration-150 ${dOpen ? 'rotate-90' : ''}" aria-hidden="true">&#9656;</span>
+                      <span class="text-sm font-bold text-ink">${escapeHtml(dayHeading)}</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="text-xs font-bold text-slateaccent">${formatDuration(dNode.totalMinutes)}</span>
+                      <span class="text-xs text-muted ml-1">(${dNode.count})</span>
+                    </div>
+                  </button>
+
+                  <!-- Day Entries -->
+                  <div class="${dOpen ? '' : 'hidden'} pl-10 pr-5 pb-3 pt-1 space-y-2.5">
+              `);
+
+              for (const item of dNode.items) {
+                const remarksHtml = item.remarks
+                  ? `<p class="text-xs sm:text-sm text-muted italic mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(item.remarks)}</p>`
+                  : '';
+
+                htmlParts.push(`
+                  <article class="bg-paper/70 border border-hairline rounded-xl p-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="text-xs font-bold text-slateaccent">${escapeHtml(formatDisplayTime(item.time))}</span>
+                          <span class="text-hairline" aria-hidden="true">&bull;</span>
+                          <span class="inline-block text-xs font-bold px-2 py-0.5 bg-white border border-hairline rounded-md text-ink">
+                            ${escapeHtml(formatDuration(item.durationMinutes))}
+                          </span>
+                        </div>
+                        <p class="text-sm sm:text-base text-ink leading-snug break-words">${escapeHtml(item.description)}</p>
+                        ${remarksHtml}
+                      </div>
+
+                      <button
+                        type="button"
+                        data-delete-id="${escapeHtml(item.id)}"
+                        aria-label="Delete entry"
+                        title="Delete entry"
+                        class="min-w-[36px] min-h-[36px] flex items-center justify-center text-xs text-muted hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  </article>
+                `);
+              }
+
+              htmlParts.push(`
+                  </div>
+                </div>
+              `);
+            }
+
+            htmlParts.push(`
+                </div>
+              </div>
+            `);
+          }
+
+          htmlParts.push(`
+              </div>
+            </section>
+          `);
+        }
+
+        logsContainer.innerHTML = htmlParts.join('');
+      }
+
+      // ---------------------------------------------------------
+      // Delete Entry Modal Flow
+      // ---------------------------------------------------------
+
+      function openDeleteModal(id) {
+        const target = entries.find(e => e.id === id);
+        if (!target) return;
+        pendingDeleteId = id;
+        deleteModalDesc.textContent = `"${target.description}" (${formatDisplayTime(target.time)}, ${formatDuration(target.durationMinutes)}) will be permanently removed.`;
+        deleteModal.classList.remove('hidden');
+        btnCancelDelete.focus();
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+      }
+
+      function confirmDelete() {
+        if (!pendingDeleteId) return;
+        entries = entries.filter(e => e.id !== pendingDeleteId);
+        saveEntries();
+        closeDeleteModal();
+        renderLogsPage();
+        updateHomeHeader();
+        showToast('Entry deleted.', false);
+      }
+
+      // ---------------------------------------------------------
+      // Export CSV Backup
+      // ---------------------------------------------------------
+
+      function exportCsv() {
+        if (entries.length === 0) return;
+
+        // Sort chronologically for clean spreadsheet export
+        const sorted = [...entries].sort((a, b) => {
+          const dateCmp = a.date.localeCompare(b.date);
+          if (dateCmp !== 0) return dateCmp;
+          return a.time.localeCompare(b.time);
+        });
+
+        const escapeCsvCell = (val) => {
+          const str = String(val ?? '');
+          if (/[",\n\r]/.test(str)) {
+            return `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        };
+
+        const headers = ['Date', 'Time', 'Duration (Minutes)', 'Duration (Formatted)', 'Activity Description', 'Remarks'];
+        const rows = sorted.map(e => [
+          e.date,
+          e.time,
+          e.durationMinutes,
+          formatDuration(e.durationMinutes),
+          e.description,
+          e.remarks || ''
+        ].map(escapeCsvCell).join(','));
+
+        const csvContent = [headers.join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `time-log-${getLocalDateString()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('CSV exported.', false);
+      }
+
+      // ---------------------------------------------------------
+      // Event Listeners
+      // ---------------------------------------------------------
+
+      // Navigation buttons
+      btnGoLogs.addEventListener('click', () => navigateTo('logs'));
+      btnGoHome.addEventListener('click', () => navigateTo('home'));
+      btnEmptyAdd.addEventListener('click', () => navigateTo('home'));
+      toastAction.addEventListener('click', () => {
+        hideToast();
+        navigateTo('logs');
+      });
+
+      // Hash change for native browser back/forward support
+      window.addEventListener('hashchange', renderRoute);
+
+      // "Set to Now" quick button
+      btnNow.addEventListener('click', () => {
+        setDateTimeToNow();
+        clearFormError();
+      });
+
+      // Duration preset pills
+      presetPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const mins = parseInt(pill.dataset.presetMins, 10);
+          inputHours.value = Math.floor(mins / 60);
+          inputMinutes.value = mins % 60;
+          highlightActivePreset(mins);
+          clearFormError();
+        });
+      });
+
+      // Keep preset pills synced when user types custom hours/minutes
+      inputHours.addEventListener('input', syncPresetHighlightFromInputs);
+      inputMinutes.addEventListener('input', syncPresetHighlightFromInputs);
+
+      // Form submission
+      entryForm.addEventListener('submit', handleFormSubmit);
+
+      // Event delegation inside Logs Container (expand/collapse & delete)
+      logsContainer.addEventListener('click', (event) => {
+        const deleteBtn = event.target.closest('[data-delete-id]');
+        if (deleteBtn) {
+          openDeleteModal(deleteBtn.dataset.deleteId);
+          return;
+        }
+
+        const toggleBtn = event.target.closest('[data-toggle-key]');
+        if (toggleBtn) {
+          const key = toggleBtn.dataset.toggleKey;
+          const currentlyOpen = expandedState.get(key) === true;
+          expandedState.set(key, !currentlyOpen);
+          renderLogsPage();
+        }
+      });
+
+      // Delete modal controls
+      btnCancelDelete.addEventListener('click', closeDeleteModal);
+      btnConfirmDelete.addEventListener('click', confirmDelete);
+      deleteModal.addEventListener('click', (event) => {
+        if (event.target === deleteModal) closeDeleteModal();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !deleteModal.classList.contains('hidden')) {
+          closeDeleteModal();
+        }
+      });
+
+      // Export CSV button
+      btnExportCsv.addEventListener('click', exportCsv);
+
+      // ---------------------------------------------------------
+      // Initialization
+      // ---------------------------------------------------------
+
+      function init() {
+        entries = loadEntries();
+        setDateTimeToNow();
+        inputHours.value = 0;
+        inputMinutes.value = 30;
+        highlightActivePreset(30);
+
+        if (!window.location.hash) {
+          history.replaceState(null, '', '#home');
+        }
+        renderRoute();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
